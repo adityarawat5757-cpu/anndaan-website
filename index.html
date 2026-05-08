@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AnnDaan – Turning Food Waste into Hope</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0b;
+    --bg2: #161410;
+    --cream: #e8e0cc;
+    --olive: #8a9a5b;
+    --olive-light: #b5c27a;
+    --warm: #c4913a;
+    --rust: #b85c38;
+    --text: #ccc4b0;
+    --muted: #6b6455;
+    --border: rgba(138,154,91,0.2);
+  }
+ 
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+  html { scroll-behavior: smooth; }
+ 
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+ 
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--olive-light);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 40px; height: 40px;
+    border: 1px solid var(--olive);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+    opacity: 0.5;
+  }
+ 
+  /* Grain overlay */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 100; opacity: 0.4;
+  }
+ 
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 500;
+    padding: 24px 60px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(to bottom, rgba(15,14,11,0.95), transparent);
+    backdrop-filter: blur(0px);
+    transition: backdrop-filter 0.3s, background 0.3s;
+  }
+  nav.scrolled {
+    backdrop-filter: blur(20px);
+    background: rgba(15,14,11,0.9);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--cream);
+    letter-spacing: -0.02em;
+  }
+  .nav-logo span { color: var(--olive-light); font-style: italic; }
+  .nav-links { display: flex; gap: 40px; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: 0.85rem; letter-spacing: 0.08em;
+    text-transform: uppercase; font-weight: 400;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--cream); }
+  .nav-cta {
+    background: var(--olive); color: var(--bg) !important;
+    padding: 10px 24px; border-radius: 100px;
+    font-weight: 500 !important; transition: background 0.3s !important;
+  }
+  .nav-cta:hover { background: var(--olive-light) !important; color: var(--bg) !important; }
+ 
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    position: relative; overflow: hidden;
+    padding: 120px 60px 80px;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 70% 50%, rgba(138,154,91,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 40% at 20% 80%, rgba(196,145,58,0.06) 0%, transparent 50%);
+  }
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    animation: float 8s ease-in-out infinite;
+  }
+  .orb1 { width: 500px; height: 500px; background: rgba(138,154,91,0.07); right: -100px; top: 50%; transform: translateY(-50%); }
+  .orb2 { width: 300px; height: 300px; background: rgba(196,145,58,0.05); left: 10%; bottom: 10%; animation-delay: -3s; }
+ 
+  @keyframes float {
+    0%, 100% { transform: translateY(-50%) scale(1); }
+    50% { transform: translateY(calc(-50% - 30px)) scale(1.05); }
+  }
+ 
+  .hero-content { position: relative; z-index: 2; max-width: 700px; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border);
+    padding: 8px 16px; border-radius: 100px;
+    font-size: 0.75rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--olive-light);
+    margin-bottom: 40px;
+    opacity: 0; animation: fadeUp 0.8s 0.3s forwards;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--olive-light);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+ 
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 7vw, 6.5rem);
+    line-height: 1.0;
+    font-weight: 900;
+    color: var(--cream);
+    letter-spacing: -0.03em;
+    margin-bottom: 30px;
+    opacity: 0; animation: fadeUp 0.8s 0.5s forwards;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--olive-light);
+    display: block;
+  }
+ 
+  .hero-desc {
+    font-size: 1.1rem; line-height: 1.8;
+    color: var(--text); max-width: 500px;
+    margin-bottom: 48px;
+    opacity: 0; animation: fadeUp 0.8s 0.7s forwards;
+  }
+ 
+  .hero-btns {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    opacity: 0; animation: fadeUp 0.8s 0.9s forwards;
+  }
+  .btn-primary {
+    background: var(--olive); color: var(--bg);
+    padding: 16px 36px; border-radius: 100px;
+    font-size: 0.9rem; font-weight: 500;
+    text-decoration: none; letter-spacing: 0.02em;
+    transition: all 0.3s; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { background: var(--olive-light); transform: translateY(-2px); }
+  .btn-secondary {
+    border: 1px solid var(--border); color: var(--cream);
+    padding: 16px 36px; border-radius: 100px;
+    font-size: 0.9rem; font-weight: 400;
+    text-decoration: none; letter-spacing: 0.02em;
+    transition: all 0.3s;
+  }
+  .btn-secondary:hover { border-color: var(--olive); color: var(--olive-light); }
+ 
+  .hero-stats {
+    position: absolute; right: 60px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 32px;
+    z-index: 2;
+    opacity: 0; animation: fadeIn 1s 1.2s forwards;
+  }
+  .hero-stat {
+    text-align: right;
+    padding: 24px 28px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: rgba(255,255,255,0.02);
+    backdrop-filter: blur(10px);
+  }
+  .hero-stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem; font-weight: 900;
+    color: var(--olive-light); line-height: 1;
+    margin-bottom: 4px;
+  }
+  .hero-stat-label { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+ 
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+ 
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+ 
+  /* SECTION STYLES */
+  section { padding: 120px 60px; }
+ 
+  .section-label {
+    font-size: 0.72rem; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--olive);
+    margin-bottom: 16px; display: block;
+  }
+ 
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    font-weight: 700; line-height: 1.1;
+    color: var(--cream); letter-spacing: -0.02em;
+    margin-bottom: 24px;
+  }
+  .section-title em { font-style: italic; color: var(--olive-light); }
+ 
+  /* PARADOX */
+  .paradox {
+    background: var(--bg2);
+    position: relative; overflow: hidden;
+  }
+  .paradox::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0; width: 4px;
+    background: linear-gradient(to bottom, transparent, var(--olive), transparent);
+  }
+  .paradox-grid {
+    display: grid; grid-template-columns: 1fr 2fr;
+    gap: 80px; align-items: center;
+  }
+  .paradox-text .section-title { margin-bottom: 20px; }
+  .paradox-text p { line-height: 1.9; font-size: 0.95rem; }
+ 
+  .paradox-numbers {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+  .paradox-num {
+    background: rgba(255,255,255,0.02);
+    padding: 48px 40px;
+    border: 1px solid rgba(138,154,91,0.08);
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .paradox-num:hover {
+    background: rgba(138,154,91,0.05);
+    border-color: rgba(138,154,91,0.2);
+  }
+  .paradox-num:first-child { border-radius: 16px 0 0 0; }
+  .paradox-num:nth-child(2) { border-radius: 0 16px 0 0; }
+  .paradox-num:nth-child(3) { border-radius: 0 0 0 16px; }
+  .paradox-num:last-child { border-radius: 0 0 16px 0; }
+  .pnum {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem; font-weight: 900;
+    color: var(--olive-light); line-height: 1;
+    margin-bottom: 8px;
+  }
+  .pnum-label {
+    font-size: 0.85rem; font-weight: 500;
+    color: var(--cream); margin-bottom: 8px;
+    letter-spacing: 0.02em;
+  }
+  .pnum-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+ 
+  /* HOW IT WORKS */
+  .how { position: relative; }
+  .how-title-area { text-align: center; margin-bottom: 80px; }
+  .how-title-area p { font-size: 1rem; max-width: 500px; margin: 0 auto; line-height: 1.8; }
+ 
+  .steps-flow {
+    display: grid; grid-template-columns: 1fr 60px 1fr 60px 1fr;
+    gap: 0; align-items: start; max-width: 1000px; margin: 0 auto;
+  }
+  .step-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 32px;
+    position: relative;
+    transition: border-color 0.3s, background 0.3s, transform 0.3s;
+  }
+  .step-card:hover {
+    border-color: var(--olive);
+    background: rgba(138,154,91,0.05);
+    transform: translateY(-6px);
+  }
+  .step-icon {
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, var(--olive), var(--olive-light));
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; margin-bottom: 24px;
+  }
+  .step-num {
+    position: absolute; top: 24px; right: 24px;
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem; font-weight: 900;
+    color: rgba(138,154,91,0.06);
+    line-height: 1;
+  }
+  .step-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 700;
+    color: var(--cream); margin-bottom: 12px;
+  }
+  .step-desc { font-size: 0.9rem; line-height: 1.8; color: var(--text); }
+  .step-arrow {
+    display: flex; align-items: center; justify-content: center;
+    color: var(--olive); font-size: 1.5rem; padding-top: 60px;
+  }
+ 
+  /* FEATURES */
+  .features { background: var(--bg2); }
+  .features-layout {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+  }
+  .features-text { }
+  .features-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .feat-card {
+    padding: 28px 24px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: rgba(255,255,255,0.01);
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .feat-card:hover {
+    border-color: var(--olive);
+    background: rgba(138,154,91,0.05);
+    transform: scale(1.02);
+  }
+  .feat-icon { font-size: 1.8rem; margin-bottom: 16px; }
+  .feat-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem; font-weight: 700;
+    color: var(--cream); margin-bottom: 8px;
+  }
+  .feat-desc { font-size: 0.82rem; line-height: 1.7; color: var(--muted); }
+ 
+  /* IMPACT */
+  .impact { text-align: center; position: relative; overflow: hidden; }
+  .impact::before {
+    content: 'IMPACT';
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Playfair Display', serif;
+    font-size: 20vw; font-weight: 900;
+    color: rgba(138,154,91,0.03);
+    white-space: nowrap; pointer-events: none;
+    letter-spacing: -0.05em;
+  }
+  .impact-title-area { position: relative; z-index: 2; margin-bottom: 80px; }
+  .impact-cards {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px; max-width: 900px; margin: 0 auto;
+    position: relative; z-index: 2;
+  }
+  .impact-card {
+    position: relative;
+    padding: 56px 32px 40px;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: rgba(255,255,255,0.02);
+    overflow: hidden;
+    transition: transform 0.4s, border-color 0.3s;
+  }
+  .impact-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--olive);
+  }
+  .impact-circle {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    border: 3px solid var(--olive);
+    margin: 0 auto 28px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .impact-pct {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 900; color: var(--olive-light);
+  }
+  .impact-card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem; font-weight: 700;
+    color: var(--cream); margin-bottom: 12px;
+  }
+  .impact-card-desc { font-size: 0.85rem; line-height: 1.7; color: var(--muted); }
+  .impact-bg-glow {
+    position: absolute; bottom: -40px; left: 50%;
+    transform: translateX(-50%);
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(138,154,91,0.1), transparent 70%);
+    pointer-events: none;
+  }
+ 
+  /* BUSINESS MODEL */
+  .bizmodel { background: var(--bg2); }
+  .biz-layout {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: start;
+  }
+  .biz-cards { display: flex; flex-direction: column; gap: 16px; }
+  .biz-card {
+    display: grid; grid-template-columns: 60px 1fr;
+    gap: 20px; align-items: start;
+    padding: 28px 24px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: rgba(255,255,255,0.02);
+    transition: all 0.3s;
+  }
+  .biz-card:hover {
+    border-color: var(--warm);
+    background: rgba(196,145,58,0.04);
+    transform: translateX(8px);
+  }
+  .biz-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; font-weight: 900;
+    color: rgba(196,145,58,0.3); line-height: 1;
+  }
+  .biz-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; font-weight: 700;
+    color: var(--cream); margin-bottom: 6px;
+  }
+  .biz-desc { font-size: 0.85rem; line-height: 1.7; color: var(--muted); }
+  .biz-visual {
+    display: flex; flex-direction: column; justify-content: center;
+    height: 100%;
+  }
+  .biz-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; font-style: italic;
+    color: var(--cream); line-height: 1.4;
+    border-left: 3px solid var(--olive);
+    padding-left: 32px;
+    margin-bottom: 32px;
+  }
+ 
+  /* ADVANTAGE */
+  .advantage { }
+  .adv-title-area { text-align: center; margin-bottom: 80px; }
+  .adv-cards {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px; max-width: 1000px; margin: 0 auto;
+  }
+  .adv-card {
+    padding: 48px 36px;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: rgba(255,255,255,0.02);
+    transition: all 0.4s;
+    position: relative; overflow: hidden;
+  }
+  .adv-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(138,154,91,0.08), transparent);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .adv-card:hover::before { opacity: 1; }
+  .adv-card:hover { transform: translateY(-8px); border-color: var(--olive); }
+  .adv-emoji { font-size: 2.5rem; margin-bottom: 24px; display: block; }
+  .adv-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; font-weight: 700;
+    color: var(--cream); margin-bottom: 16px;
+  }
+  .adv-desc { font-size: 0.9rem; line-height: 1.8; color: var(--text); }
+ 
+  /* TEAM */
+  .team { background: var(--bg2); text-align: center; }
+  .team-title-area { margin-bottom: 60px; }
+  .team-members {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 16px;
+  }
+  .team-member {
+    padding: 20px 28px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    background: rgba(255,255,255,0.02);
+    transition: all 0.3s;
+    font-size: 0.9rem; color: var(--cream);
+  }
+  .team-member:hover {
+    border-color: var(--olive);
+    background: rgba(138,154,91,0.05);
+    transform: translateY(-3px);
+  }
+ 
+  /* CTA */
+  .cta {
+    text-align: center;
+    position: relative; overflow: hidden;
+    padding: 160px 60px;
+  }
+  .cta-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(138,154,91,0.1) 0%, transparent 70%);
+  }
+  .cta-content { position: relative; z-index: 2; }
+  .cta h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    font-weight: 900; line-height: 1.1;
+    color: var(--cream); letter-spacing: -0.03em;
+    margin-bottom: 24px;
+  }
+  .cta h2 em { font-style: italic; color: var(--olive-light); }
+  .cta p { font-size: 1.1rem; max-width: 500px; margin: 0 auto 48px; line-height: 1.8; }
+  .cta-divider {
+    width: 80px; height: 1px;
+    background: linear-gradient(to right, transparent, var(--olive), transparent);
+    margin: 0 auto 40px;
+  }
+ 
+  /* FOOTER */
+  footer {
+    padding: 40px 60px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.8rem; color: var(--muted);
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; font-weight: 700;
+    color: var(--cream);
+  }
+  .footer-logo span { color: var(--olive-light); font-style: italic; }
+ 
+  /* Floating leaf deco */
+  .deco-leaf {
+    position: absolute;
+    opacity: 0.06;
+    pointer-events: none;
+    font-size: 8rem;
+    transform: rotate(-30deg);
+  }
+</style>
+</head>
+<body>
+ 
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+ 
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">Ann<span>Daan</span></div>
+  <div class="nav-links">
+    <a href="#problem">The Problem</a>
+    <a href="#how">How It Works</a>
+    <a href="#impact">Impact</a>
+    <a href="#team">Team</a>
+    <a href="#join" class="nav-cta">Join the Movement</a>
+  </div>
+</nav>
+ 
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="orb1 hero-orb"></div>
+  <div class="orb2 hero-orb"></div>
+  <div class="deco-leaf" style="right:15%;top:15%;">🌿</div>
+ 
+  <div class="hero-content">
+    <div class="hero-tag">Hyperlocal Food Rescue Network · India</div>
+    <h1>Turning Food<em>Waste into Hope</em></h1>
+    <p class="hero-desc">A real-time platform bridging the gap between surplus food and hungry communities — connecting donors, NGOs, and volunteers in under 30 minutes.</p>
+    <div class="hero-btns">
+      <a href="#how" class="btn-primary">See How It Works →</a>
+      <a href="#impact" class="btn-secondary">Our Impact</a>
+    </div>
+  </div>
+ 
+  <div class="hero-stats">
+    <div class="hero-stat reveal">
+      <div class="hero-stat-num">68M</div>
+      <div class="hero-stat-label">Tonnes Wasted Annually</div>
+    </div>
+    <div class="hero-stat reveal reveal-delay-1">
+      <div class="hero-stat-num">19Cr</div>
+      <div class="hero-stat-label">Indians Face Hunger</div>
+    </div>
+    <div class="hero-stat reveal reveal-delay-2">
+      <div class="hero-stat-num">30m</div>
+      <div class="hero-stat-label">Delivery Promise</div>
+    </div>
+  </div>
+</section>
+ 
+<!-- PARADOX -->
+<section class="paradox" id="problem">
+  <div class="paradox-grid">
+    <div class="paradox-text reveal">
+      <span class="section-label">The Crisis</span>
+      <h2 class="section-title">The Food <em>Paradox</em></h2>
+      <p>While mountains of perfectly edible food are discarded every day, nearly 19 crore Indians go to bed hungry. The missing link is a real-time, hyperlocal platform that can match surplus with need — instantly.</p>
+    </div>
+    <div class="paradox-numbers">
+      <div class="paradox-num reveal reveal-delay-1">
+        <div class="pnum">68M</div>
+        <div class="pnum-label">Tonnes Wasted</div>
+        <div class="pnum-desc">India discards 68 million tonnes of food annually — enough to feed millions</div>
+      </div>
+      <div class="paradox-num reveal reveal-delay-2">
+        <div class="pnum">19Cr</div>
+        <div class="pnum-label">People Hungry</div>
+        <div class="pnum-desc">Nearly 19 crore Indians face food insecurity every single day</div>
+      </div>
+      <div class="paradox-num reveal reveal-delay-3">
+        <div class="pnum">0</div>
+        <div class="pnum-label">Real-Time Platforms</div>
+        <div class="pnum-desc">Existing solutions fail to connect surplus food with those who need it — in real time</div>
+      </div>
+      <div class="paradox-num reveal reveal-delay-4">
+        <div class="pnum">∞</div>
+        <div class="pnum-label">Potential Impact</div>
+        <div class="pnum-desc">Every rescue is a meal delivered, a family nourished, a community strengthened</div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="how-title-area reveal">
+    <span class="section-label">The Process</span>
+    <h2 class="section-title">How <em>AnnDaan</em> Works</h2>
+    <p>A seamless three-step process powered by real-time technology and human compassion.</p>
+  </div>
+  <div class="steps-flow">
+    <div class="step-card reveal reveal-delay-1">
+      <div class="step-num">01</div>
+      <div class="step-icon">🏠</div>
+      <div class="step-title">Donor Posts Food</div>
+      <p class="step-desc">Restaurants, hotels, or event organizers post surplus food details — quantity, type, location, and pickup window — in seconds.</p>
+    </div>
+    <div class="step-arrow reveal reveal-delay-2">→</div>
+    <div class="step-card reveal reveal-delay-2">
+      <div class="step-num">02</div>
+      <div class="step-icon">🤝</div>
+      <div class="step-title">NGO Claims</div>
+      <p class="step-desc">Partner NGOs browse available food on a live map and claim what matches their community's needs with a single tap.</p>
+    </div>
+    <div class="step-arrow reveal reveal-delay-3">→</div>
+    <div class="step-card reveal reveal-delay-3">
+      <div class="step-num">03</div>
+      <div class="step-icon">🚴</div>
+      <div class="step-title">Volunteer Delivers</div>
+      <p class="step-desc">Dedicated volunteers pick up and deliver within 30 minutes, ensuring food arrives fresh, nutritious, and full of dignity.</p>
+    </div>
+  </div>
+</section>
+ 
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="features-layout">
+    <div class="features-text reveal">
+      <span class="section-label">The Platform</span>
+      <h2 class="section-title">Built for <em>Speed & Heart</em></h2>
+      <p style="line-height:1.9;margin-bottom:32px;">Every feature of AnnDaan is designed around one goal: getting food from table to those who need it, faster than ever before.</p>
+      <a href="#join" class="btn-primary">Get Started →</a>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card reveal reveal-delay-1">
+        <div class="feat-icon">🗺️</div>
+        <div class="feat-title">Live Map</div>
+        <p class="feat-desc">Real-time visualization of available food and NGO locations for optimal routing.</p>
+      </div>
+      <div class="feat-card reveal reveal-delay-2">
+        <div class="feat-icon">📸</div>
+        <div class="feat-title">Easy Posting</div>
+        <p class="feat-desc">Three-step process to post surplus food with photos and all relevant details.</p>
+      </div>
+      <div class="feat-card reveal reveal-delay-3">
+        <div class="feat-icon">🔔</div>
+        <div class="feat-title">Smart Alerts</div>
+        <p class="feat-desc">Instant notifications to relevant NGOs the moment food becomes available nearby.</p>
+      </div>
+      <div class="feat-card reveal reveal-delay-4">
+        <div class="feat-icon">📊</div>
+        <div class="feat-title">Impact Dashboard</div>
+        <p class="feat-desc">Track meals rescued, distance travelled, and the lives your donation has touched.</p>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- IMPACT -->
+<section class="impact" id="impact">
+  <div class="impact-title-area reveal">
+    <span class="section-label">Our Promise</span>
+    <h2 class="section-title">A Triple <em>Win</em></h2>
+    <p style="max-width:500px;margin:0 auto;line-height:1.8;">Every rescued meal nourishes a community, reduces landfill waste, and fights climate change all at once.</p>
+  </div>
+  <div class="impact-cards">
+    <div class="impact-card reveal reveal-delay-1">
+      <div class="impact-bg-glow"></div>
+      <div class="impact-circle">
+        <div class="impact-pct">100%</div>
+      </div>
+      <div class="impact-card-title">Zero Hunger</div>
+      <p class="impact-card-desc">Every rescued meal directly addresses food insecurity in underserved communities across India.</p>
+    </div>
+    <div class="impact-card reveal reveal-delay-2">
+      <div class="impact-bg-glow"></div>
+      <div class="impact-circle">
+        <div class="impact-pct">70%</div>
+      </div>
+      <div class="impact-card-title">Less Waste</div>
+      <p class="impact-card-desc">Diverting edible food from landfills to the people who need it most, reducing waste dramatically.</p>
+    </div>
+    <div class="impact-card reveal reveal-delay-3">
+      <div class="impact-bg-glow"></div>
+      <div class="impact-circle">
+        <div class="impact-pct">50%</div>
+      </div>
+      <div class="impact-card-title">Climate Benefit</div>
+      <p class="impact-card-desc">Reducing methane emissions from food decomposition, fighting climate change one meal at a time.</p>
+    </div>
+  </div>
+</section>
+ 
+<!-- BUSINESS MODEL -->
+<section class="bizmodel" id="model">
+  <div class="biz-layout">
+    <div>
+      <span class="section-label reveal">Revenue Model</span>
+      <h2 class="section-title reveal">Sustainable by <em>Design</em></h2>
+      <p class="reveal" style="line-height:1.9;margin-bottom:40px;">A balanced revenue model that keeps our social mission alive while ensuring long-term operational viability.</p>
+      <div class="biz-cards">
+        <div class="biz-card reveal reveal-delay-1">
+          <div class="biz-num">01</div>
+          <div>
+            <div class="biz-title">CSR Funding</div>
+            <p class="biz-desc">Corporate partnerships with CSR mandates, creating shared value through social impact at scale.</p>
+          </div>
+        </div>
+        <div class="biz-card reveal reveal-delay-2">
+          <div class="biz-num">02</div>
+          <div>
+            <div class="biz-title">Restaurant Subscriptions</div>
+            <p class="biz-desc">Affordable monthly plans for restaurants, hotels, and catering services — turning guilt into giving.</p>
+          </div>
+        </div>
+        <div class="biz-card reveal reveal-delay-3">
+          <div class="biz-num">03</div>
+          <div>
+            <div class="biz-title">Delivery Micro-Fee</div>
+            <p class="biz-desc">A small per-delivery fee to cover volunteer logistics, coordination, and quality assurance.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="biz-visual reveal">
+      <div class="biz-quote">"A sustainable model that turns food waste into community wealth."</div>
+      <div style="border:1px solid var(--border);border-radius:20px;padding:40px;background:rgba(255,255,255,0.02)">
+        <div style="font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--olive);margin-bottom:24px;">Competitive Edge</div>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--olive-light);flex-shrink:0;"></div>
+            <span style="font-size:0.9rem;color:var(--cream);">AI-powered real-time donor–NGO matching</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--olive-light);flex-shrink:0;"></div>
+            <span style="font-size:0.9rem;color:var(--cream);">Hyperlocal 30-minute freshness guarantee</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--olive-light);flex-shrink:0;"></div>
+            <span style="font-size:0.9rem;color:var(--cream);">Trained community volunteer network</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--olive-light);flex-shrink:0;"></div>
+            <span style="font-size:0.9rem;color:var(--cream);">Full transparency with impact dashboard</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- ADVANTAGE -->
+<section class="advantage" id="advantage">
+  <div class="adv-title-area reveal">
+    <span class="section-label">Why AnnDaan</span>
+    <h2 class="section-title">Built Different, <em>Built Better</em></h2>
+  </div>
+  <div class="adv-cards">
+    <div class="adv-card reveal reveal-delay-1">
+      <span class="adv-emoji">⚡</span>
+      <div class="adv-title">Real-Time Matching</div>
+      <p class="adv-desc">Our AI-powered algorithm connects food donors with the right NGOs instantly — zero delays, zero waste.</p>
+    </div>
+    <div class="adv-card reveal reveal-delay-2">
+      <span class="adv-emoji">📍</span>
+      <div class="adv-title">Hyperlocal Focus</div>
+      <p class="adv-desc">A 30-minute delivery radius ensures food reaches recipients while still fresh, nutritious, and full of care.</p>
+    </div>
+    <div class="adv-card reveal reveal-delay-3">
+      <span class="adv-emoji">🫂</span>
+      <div class="adv-title">Community-Driven</div>
+      <p class="adv-desc">A network of trained, passionate volunteers who understand local needs and build lasting human relationships.</p>
+    </div>
+  </div>
+</section>
+ 
+<!-- TEAM -->
+<section class="team" id="team">
+  <div class="team-title-area reveal">
+    <span class="section-label">The Builders</span>
+    <h2 class="section-title">Meet the <em>Team</em></h2>
+  </div>
+  <div class="team-members">
+    <div class="team-member reveal reveal-delay-1">Adarsh Verma</div>
+    <div class="team-member reveal reveal-delay-2">Akshita Garg</div>
+    <div class="team-member reveal reveal-delay-3">Kashvi Aggarwal</div>
+    <div class="team-member reveal reveal-delay-4">Palak Gupta</div>
+    <div class="team-member reveal reveal-delay-4">Aditya Rawat</div>
+  </div>
+</section>
+ 
+<!-- CTA -->
+<section class="cta" id="join">
+  <div class="cta-bg"></div>
+  <div class="cta-content">
+    <span class="section-label reveal">Join the Movement</span>
+    <h2 class="reveal">No Food <em>Wasted.</em><br>No One Left <em>Hungry.</em></h2>
+    <div class="cta-divider reveal"></div>
+    <p class="reveal">AnnDaan isn't just a platform — it's a movement. Together we can build a future where every leftover meal becomes someone's hope.</p>
+    <div class="hero-btns reveal" style="justify-content:center;">
+      <a href="#" class="btn-primary">Donate Food Today →</a>
+      <a href="#" class="btn-secondary">Volunteer With Us</a>
+    </div>
+  </div>
+</section>
+ 
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Ann<span>Daan</span></div>
+  <div>Turning Food Waste into Hope · A Hyperlocal Food Rescue Network</div>
+  <div>© 2025 AnnDaan</div>
+</footer>
+ 
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+  document.querySelectorAll('a,button').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.style.width = '20px'; cursor.style.height = '20px'; ring.style.width = '60px'; ring.style.height = '60px'; });
+    el.addEventListener('mouseleave', () => { cursor.style.width = '12px'; cursor.style.height = '12px'; ring.style.width = '40px'; ring.style.height = '40px'; });
+  });
+ 
+  // Nav scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+ 
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => obs.observe(r));
+</script>
+</body>
+</html>
